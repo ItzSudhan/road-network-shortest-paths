@@ -5,14 +5,17 @@ packed integers: a road is length * 8192 + target, a heap entry is
 distance * 8192 + node, so the entry for a relaxed road is simply
 (entry - node) + road, with no tuples and no shifts in the inner loop.
 """
+import gc
 import os
 from _heapq import heapify, heappop, heappush
+
+gc.disable()  # the run builds many small lists and frees none of them early
 
 SHIFT = 13
 MASK = (1 << SHIFT) - 1  # nodes are below 5000 < 8192
 
 
-def solve(nums):
+def solve(nums, heapify=heapify, heappop=heappop, heappush=heappush):
     out = []
     pos = 1
     for _ in range(nums[0]):
